@@ -1,12 +1,13 @@
 import type { NextRequest } from "next/server";
 import { parseFilters } from "@/lib/searchParams";
-import { clientKey } from "@/lib/server/clientKey";
+import { SHARED_CLIENT_KEY, clientKey } from "@/lib/server/clientKey";
 import { createRateLimiter } from "@/lib/server/rateLimiter";
 import { searchEntreprises } from "@/lib/server/searchEntreprises";
 import { UpstreamError } from "@/lib/server/UpstreamError";
 import type { ApiError } from "@/types/ApiError";
 
 const clientLimiter = createRateLimiter(30, 60_000);
+const sharedLimiter = createRateLimiter(300, 60_000);
 const trustProxy = process.env.TRUST_PROXY === "true";
 
 function errorResponse(body: ApiError, status: number, headers?: HeadersInit) {
@@ -14,7 +15,9 @@ function errorResponse(body: ApiError, status: number, headers?: HeadersInit) {
 }
 
 export async function GET(request: NextRequest) {
-  if (!clientLimiter.consume(clientKey(request.headers, trustProxy))) {
+  const key = clientKey(request.headers, trustProxy);
+  const limiter = key === SHARED_CLIENT_KEY ? sharedLimiter : clientLimiter;
+  if (!limiter.consume(key)) {
     return errorResponse({ error: "Trop de requêtes, réessayez dans une minute" }, 429, {
       "Retry-After": "60",
     });
