@@ -21,3 +21,13 @@ describe("createRateLimiter", () => {
     expect(limiter.consume("a")).toBe(false);
   });
 });
+
+describe("createRateLimiter avec plafond de clés", () => {
+  it("évince la plus ancienne clé au lieu de grossir sans limite", () => {
+    const limiter = createRateLimiter(1, 60_000, 2);
+    limiter.consume("a");
+    limiter.consume("b");
+    limiter.consume("c");
+    expect(limiter.consume("a")).toBe(true);
+  });
+});

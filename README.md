@@ -23,7 +23,7 @@ Avec Docker :
 docker compose up --build
 ```
 
-L'application est disponible sur http://localhost:3000. Aucune variable d'environnement n'est requise pour l'instant.
+L'application est disponible sur http://localhost:3000. Variable optionnelle : `TRUST_PROXY=true` à activer uniquement derrière un reverse proxy de confiance, pour limiter le débit par adresse IP (sinon tous les clients partagent le même compteur).
 
 ## Scripts
 

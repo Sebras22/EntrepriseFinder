@@ -7,7 +7,9 @@ interface Window {
   resetAt: number;
 }
 
-export function createRateLimiter(limit: number, windowMs: number): RateLimiter {
+const DEFAULT_MAX_KEYS = 10_000;
+
+export function createRateLimiter(limit: number, windowMs: number, maxKeys = DEFAULT_MAX_KEYS): RateLimiter {
   const windows = new Map<string, Window>();
 
   return {
@@ -18,6 +20,10 @@ export function createRateLimiter(limit: number, windowMs: number): RateLimiter 
       }
       const current = windows.get(key);
       if (!current) {
+        if (windows.size >= maxKeys) {
+          const oldest = windows.keys().next().value;
+          if (oldest !== undefined) windows.delete(oldest);
+        }
         windows.set(key, { count: 1, resetAt: now + windowMs });
         return true;
       }

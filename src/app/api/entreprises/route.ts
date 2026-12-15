@@ -1,22 +1,20 @@
 import type { NextRequest } from "next/server";
 import { parseFilters } from "@/lib/searchParams";
+import { clientKey } from "@/lib/server/clientKey";
 import { createRateLimiter } from "@/lib/server/rateLimiter";
 import { searchEntreprises } from "@/lib/server/searchEntreprises";
 import { UpstreamError } from "@/lib/server/UpstreamError";
 import type { ApiError } from "@/types/ApiError";
 
 const clientLimiter = createRateLimiter(30, 60_000);
+const trustProxy = process.env.TRUST_PROXY === "true";
 
 function errorResponse(body: ApiError, status: number, headers?: HeadersInit) {
   return Response.json(body, { status, headers });
 }
 
-function clientKey(request: NextRequest): string {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-}
-
 export async function GET(request: NextRequest) {
-  if (!clientLimiter.consume(clientKey(request))) {
+  if (!clientLimiter.consume(clientKey(request.headers, trustProxy))) {
     return errorResponse({ error: "Trop de requêtes, réessayez dans une minute" }, 429, {
       "Retry-After": "60",
     });
