@@ -42,6 +42,13 @@ describe("searchEntreprises", () => {
     expect(result.entreprises[0].nom).toBe("BOULANGERIE LE 29");
   });
 
+  it("plafonne le nombre de pages à la limite acceptée", async () => {
+    mockFetch(Response.json({ ...upstreamBody, total_results: 10000, total_pages: 500 }));
+    const result = await searchEntreprises(filters);
+    expect(result.totalPages).toBe(400);
+    expect(result.total).toBe(10000);
+  });
+
   it("signale une limite de débit amont", async () => {
     mockFetch(new Response("", { status: 429 }));
     await expect(searchEntreprises(filters)).rejects.toMatchObject({ kind: "rate_limited" });

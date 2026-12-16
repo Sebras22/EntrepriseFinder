@@ -1,3 +1,4 @@
+import { MAX_PAGE } from "@/lib/schemas/searchFilters";
 import type { SearchFilters } from "@/types/SearchFilters";
 import type { SearchResult } from "@/types/SearchResult";
 import { buildSearchUrl } from "./buildSearchUrl";
@@ -43,6 +44,6 @@ export async function searchEntreprises(filters: SearchFilters): Promise<SearchR
     entreprises: results.map(mapEntreprise),
     total: total_results,
     page,
-    totalPages: total_pages,
+    totalPages: Math.min(total_pages, MAX_PAGE),
   };
 }
